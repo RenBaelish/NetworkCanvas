@@ -16,23 +16,11 @@ document.addEventListener('DOMContentLoaded', () => {
     let canvasElements = [], connections = [], currentTool = 'select', isDragging = false, selectedElement = null;
     let dragOffsetX = 0, dragOffsetY = 0, isConnecting = false, firstNode = null, editingElement = null;
 
-    // **PERBAIKAN:** Palet Warna Kanvas Baru dengan Kontras Tinggi
     const themeColors = {
-        light: {
-            deviceLabel: '#4b5563',    // gray-600
-            ipLabel: '#1e40af',        // blue-800
-            connection: '#9ca3af',      // gray-400
-            standaloneText: '#111827'// gray-900
-        },
-        dark: {
-            deviceLabel: '#d1d5db',    // gray-300
-            ipLabel: '#93c5fd',        // blue-300
-            connection: '#4b5563',      // gray-600
-            standaloneText: '#f9fafb'  // gray-50
-        }
+        light: { deviceLabel: '#4b5563', ipLabel: '#1e40af', connection: '#9ca3af', standaloneText: '#111827' },
+        dark: { deviceLabel: '#d1d5db', ipLabel: '#93c5fd', connection: '#4b5563', standaloneText: '#f9fafb' }
     };
 
-    // === Fungsi Utama ===
     function draw() {
         const currentTheme = htmlEl.classList.contains('dark') ? 'dark' : 'light';
         const colors = themeColors[currentTheme];
@@ -43,14 +31,74 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     // === Logika Edit Teks ===
-    function handleDoubleClick(e) { const pos = getEventPos(e); const element = getElementAtPos(pos); if (element) { editingElement = element; textEditor.classList.remove('hidden'); let textToEdit, yOffset, fontSize; if (element.kind === 'device') { textToEdit = element.label || ''; yOffset = 40; fontSize = 11; } else { textToEdit = element.text; yOffset = 0; fontSize = 14; } ctx.font = `${fontSize}px 'Inter'`; const textWidth = ctx.measureText(textToEdit || 'M').width + 20; const textHeight = fontSize * 1.5; textEditor.value = textToEdit; textEditor.style.left = `${element.x - textWidth / 2}px`; textEditor.style.top = `${element.y + yOffset - textHeight / 2}px`; textEditor.style.width = `${textWidth}px`; textEditor.style.height = `${textHeight}px`; textEditor.style.fontSize = `${fontSize}px`; textEditor.focus(); } }
+    function startTextEdit(element) {
+        if (!element) return;
+        editingElement = element;
+        textEditor.classList.remove('hidden');
+        let textToEdit, yOffset, fontSize;
+        if (element.kind === 'device') {
+            textToEdit = element.label || ''; yOffset = 40; fontSize = 11;
+        } else {
+            textToEdit = element.text; yOffset = 0; fontSize = 14;
+        }
+        ctx.font = `${fontSize}px 'Inter'`;
+        const textWidth = ctx.measureText(textToEdit || 'M').width + 20;
+        const textHeight = fontSize * 1.5;
+        textEditor.value = textToEdit;
+        textEditor.style.left = `${element.x - textWidth / 2}px`;
+        textEditor.style.top = `${element.y + yOffset - textHeight / 2}px`;
+        textEditor.style.width = `${textWidth}px`;
+        textEditor.style.height = `${textHeight}px`;
+        textEditor.style.fontSize = `${fontSize}px`;
+        textEditor.focus();
+        // Scroll ke editor jika di mobile agar keyboard tidak menutupi
+        setTimeout(() => {
+             textEditor.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }, 100);
+    }
+    function handleDoubleClick(e) { const pos = getEventPos(e); const element = getElementAtPos(pos); startTextEdit(element); }
     function saveTextEdit() { if (!editingElement) return; const newValue = textEditor.value.trim(); if (editingElement.kind === 'device') { editingElement.label = newValue; } else { if (newValue === '') { canvasElements = canvasElements.filter(el => el.id !== editingElement.id); } else { editingElement.text = newValue; } } textEditor.classList.add('hidden'); editingElement = null; draw(); }
     textEditor.addEventListener('blur', saveTextEdit);
     textEditor.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); saveTextEdit(); } });
 
     // === Event Handlers ===
     let lastEvent = null;
-    function handleStart(e) { if (e.target === textEditor) return; saveTextEdit(); e.preventDefault(); lastEvent = e; const pos = getEventPos(e); const elementFound = getElementAtPos(pos); switch (currentTool) { case 'select': if (elementFound) { isDragging = true; selectedElement = elementFound; dragOffsetX = pos.x - selectedElement.x; dragOffsetY = pos.y - selectedElement.y; } break; case 'text': canvasElements.push({ id: Date.now(), kind: 'text', text: "Teks Baru", x: pos.x, y: pos.y }); updateStatus('Teks ditambahkan. Klik 2x untuk edit.'); break; case 'connect': if (elementFound && elementFound.kind === 'device') { if (!isConnecting) { isConnecting = true; firstNode = elementFound; updateStatus(`Menghubungkan dari ${devices[firstNode.type].name}...`); } else { if (firstNode.id !== elementFound.id) { connections.push({ id: Date.now(), startId: firstNode.id, endId: elementFound.id }); updateStatus(`Terhubung.`); } isConnecting = false; firstNode = null; } } break; case 'delete': if (elementFound) { if (elementFound.kind === 'device') { connections = connections.filter(c => c.startId !== elementFound.id && c.endId !== elementFound.id); } canvasElements = canvasElements.filter(el => el.id !== elementFound.id); updateStatus(`Elemen dihapus.`); } break; default: if (devices[currentTool]) { canvasElements.push({ id: Date.now(), kind: 'device', type: currentTool, x: pos.x, y: pos.y, label: '' }); updateStatus(`Menambahkan ${devices[currentTool].name}. Klik 2x untuk beri label.`); } break; } draw(); }
+    // **PERBAIKAN:** Logika baru untuk deteksi ketukan ganda di mobile
+    let lastTap = 0;
+    let lastTapElementId = null;
+
+    function handleStart(e) {
+        if (e.target === textEditor) return;
+        saveTextEdit();
+        e.preventDefault();
+        lastEvent = e;
+        const pos = getEventPos(e);
+        const elementFound = getElementAtPos(pos);
+
+        // Logika deteksi ketukan ganda untuk mobile
+        if (e.type === 'touchstart') {
+            const currentTime = new Date().getTime();
+            const tapLength = currentTime - lastTap;
+            if (tapLength < 300 && tapLength > 0 && elementFound && elementFound.id === lastTapElementId) {
+                // Ini adalah ketukan ganda
+                startTextEdit(elementFound);
+                e.preventDefault();
+                return; // Hentikan eksekusi lebih lanjut
+            }
+            lastTap = currentTime;
+            lastTapElementId = elementFound ? elementFound.id : null;
+        }
+
+        // Logika normal untuk klik/ketukan tunggal
+        switch (currentTool) {
+            case 'select': if (elementFound) { isDragging = true; selectedElement = elementFound; dragOffsetX = pos.x - selectedElement.x; dragOffsetY = pos.y - selectedElement.y; } break;
+            case 'text': canvasElements.push({ id: Date.now(), kind: 'text', text: "Teks Baru", x: pos.x, y: pos.y }); updateStatus('Teks ditambahkan. Ketuk 2x untuk edit.'); break;
+            case 'connect': if (elementFound && elementFound.kind === 'device') { if (!isConnecting) { isConnecting = true; firstNode = elementFound; updateStatus(`Menghubungkan dari ${devices[firstNode.type].name}...`); } else { if (firstNode.id !== elementFound.id) { connections.push({ id: Date.now(), startId: firstNode.id, endId: elementFound.id }); updateStatus(`Terhubung.`); } isConnecting = false; firstNode = null; } } break;
+            case 'delete': if (elementFound) { if (elementFound.kind === 'device') { connections = connections.filter(c => c.startId !== elementFound.id && c.endId !== elementFound.id); } canvasElements = canvasElements.filter(el => el.id !== elementFound.id); updateStatus(`Elemen dihapus.`); } break;
+            default: if (devices[currentTool]) { canvasElements.push({ id: Date.now(), kind: 'device', type: currentTool, x: pos.x, y: pos.y, label: '' }); updateStatus(`Menambahkan ${devices[currentTool].name}. Ketuk 2x untuk beri label.`); } break;
+        }
+        draw();
+    }
     function handleMove(e) { e.preventDefault(); lastEvent = e; if (!isDragging && !isConnecting) return; const pos = getEventPos(e); if (isDragging && selectedElement) { selectedElement.x = pos.x - dragOffsetX; selectedElement.y = pos.y - dragOffsetY; } draw(); }
     function handleEnd(e) { e.preventDefault(); isDragging = false; selectedElement = null; }
 
@@ -62,7 +110,6 @@ document.addEventListener('DOMContentLoaded', () => {
     function getEventPos(evt) { const rect = canvas.getBoundingClientRect(); const clientX = evt.touches ? evt.touches[0].clientX : evt.clientX; const clientY = evt.touches ? evt.touches[0].clientY : evt.clientY; return { x: clientX - rect.left, y: clientY - rect.top }; }
     function updateStatus(message) { statusBar.textContent = message; }
 
-    // **PERBAIKAN:** Logika penerapan tema yang lebih andal
     function applyTheme(theme) {
         if (theme === 'dark') {
             htmlEl.classList.add('dark');
@@ -71,7 +118,6 @@ document.addEventListener('DOMContentLoaded', () => {
             htmlEl.classList.remove('dark');
             themeToggle.checked = false;
         }
-        // Gambar ulang kanvas dengan warna baru setelah DOM diperbarui
         requestAnimationFrame(draw);
     }
     themeToggle.addEventListener('change', () => { const newTheme = themeToggle.checked ? 'dark' : 'light'; localStorage.setItem('theme', newTheme); applyTheme(newTheme); });
@@ -79,9 +125,7 @@ document.addEventListener('DOMContentLoaded', () => {
     function preloadImages(callback) { let loaded = 0; const deviceKeys = Object.keys(devices); const totalImages = deviceKeys.length; if (totalImages === 0) { callback(); return; } deviceKeys.forEach(key => { const device = devices[key]; const img = new Image(); device.imageObject = img; img.onload = img.onerror = () => { loaded++; if (loaded === totalImages) callback(); }; img.src = device.imgSrc; }); }
 
     function initialize() {
-        // Terapkan tema yang tersimpan saat pertama kali memuat
         applyTheme(localStorage.getItem('theme') || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'));
-
         populateTools();
         selectTool('select');
         resizeCanvas();
@@ -95,11 +139,15 @@ document.addEventListener('DOMContentLoaded', () => {
         clearBtn.addEventListener('click', () => modal.classList.remove('hidden'));
         cancelBtn.addEventListener('click', () => modal.classList.add('hidden'));
         confirmBtn.addEventListener('click', () => { canvasElements = []; connections = []; isConnecting = false; firstNode = null; updateStatus('Kanvas dibersihkan.'); draw(); modal.classList.add('hidden'); });
-        canvas.addEventListener('dblclick', handleDoubleClick);
+
+        // Gunakan event yang berbeda untuk desktop dan mobile
+        canvas.addEventListener('dblclick', handleDoubleClick); // Untuk desktop
         canvas.addEventListener('mousedown', handleStart);
         canvas.addEventListener('mousemove', handleMove);
         canvas.addEventListener('mouseup', handleEnd);
         canvas.addEventListener('mouseout', handleEnd);
+
+        // Event 'touchstart' sekarang berisi logika untuk deteksi ketukan tunggal dan ganda
         canvas.addEventListener('touchstart', handleStart);
         canvas.addEventListener('touchmove', handleMove);
         canvas.addEventListener('touchend', handleEnd);
