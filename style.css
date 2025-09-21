@@ -1,0 +1,74 @@
+/* Font Awesome dari CDN */
+@font-face {
+    font-family: 'Font Awesome 6 Free';
+    font-style: normal;
+    font-weight: 900;
+    src: url(https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/webfonts/fa-solid-900.woff2) format('woff2');
+}
+
+/* Variabel warna untuk sinkronisasi CSS dan Canvas JS */
+:root {
+    --canvas-bg: #ffffff;
+    --canvas-text: #111827; /* gray-900 */
+    --canvas-editor-border: #0ea5e9; /* sky-500 */
+}
+html.dark {
+    --canvas-bg: #030712; /* gray-950 */
+    --canvas-text: #f9fafb; /* gray-50 */
+    --canvas-editor-border: #38bdf8; /* sky-400 */
+}
+
+body {
+    font-family: 'Inter', sans-serif;
+}
+
+canvas {
+    cursor: default;
+    touch-action: none;
+}
+
+.tool-item.selected {
+    background-color: #0ea5e9; /* sky-500 */
+    color: white;
+}
+html.dark .tool-item.selected {
+    background-color: #0284c7; /* sky-600 */
+}
+
+.tool-item {
+    transition: all 0.2s ease-in-out;
+}
+.tool-item:hover:not(.selected) {
+    background-color: #f0f9ff; /* sky-50 */
+}
+html.dark .tool-item:hover:not(.selected) {
+    background-color: #1f2937; /* gray-800 */
+}
+
+.tool-item img,
+.tool-item .fa-solid {
+    width: 28px;
+    height: 28px;
+    font-size: 22px;
+    line-height: 28px;
+    text-align: center;
+    object-fit: contain;
+}
+
+#text-editor {
+    position: absolute;
+    border: 1px solid var(--canvas-editor-border);
+    outline: none;
+    resize: none;
+    overflow: hidden;
+    background-color: var(--canvas-bg);
+    color: var(--canvas-text);
+    padding: 1px;
+    margin: 0;
+    line-height: 1.2;
+    z-index: 100;
+    box-sizing: border-box;
+    border-radius: 3px;
+    font-family: 'Inter', sans-serif;
+    text-align: center;
+}
