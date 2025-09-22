@@ -10,37 +10,57 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <script>
-        // Skrip ini penting untuk mencegah layar putih berkedip saat mode gelap aktif
-        if (localStorage.getItem('theme') === 'dark') {
-            document.documentElement.classList.add('dark');
-        } else {
-            document.documentElement.classList.remove('dark');
-        }
-    </script>
+    <!-- Added jsPDF library for PDF export -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 </head>
-<body class="bg-gray-100 dark:bg-gray-900 text-gray-900 dark:text-gray-100 flex flex-col h-screen overflow-hidden transition-colors duration-300">
+<!-- Removed dark mode classes and set white background like Cisco Packet Tracer -->
+<body class="bg-white text-gray-900 flex flex-col h-screen overflow-hidden">
 
-    <header class="bg-white dark:bg-gray-800 shadow-sm p-3 md:p-4 flex justify-between items-center z-20 border-b border-gray-200 dark:border-gray-700">
-        <h1 class="text-lg md:text-xl font-bold flex items-center">
-            <i class="fas fa-project-diagram mr-2 md:mr-3 text-sky-500"></i>
+    <header class="bg-white shadow-sm p-3 md:p-4 flex justify-between items-center z-20 border-b border-gray-300">
+        <h1 class="text-lg md:text-xl font-bold flex items-center text-gray-900">
+            <i class="fas fa-project-diagram mr-2 md:mr-3 text-blue-600"></i>
             <span>Network Canvas</span>
         </h1>
         <div class="flex items-center space-x-3 md:space-x-4">
-            <div id="status-bar" class="text-xs md:text-sm text-gray-500 dark:text-gray-400 hidden sm:block truncate">Pilih alat...</div>
-            <label for="theme-toggle" class="cursor-pointer text-xl">
-                <input type="checkbox" id="theme-toggle" class="hidden">
-                <i class="fas fa-moon text-gray-600 dark:hidden"></i>
-                <i class="fas fa-sun text-yellow-400 hidden dark:inline"></i>
-            </label>
+            <div id="status-bar" class="text-xs md:text-sm text-gray-600 hidden sm:block truncate">Pilih alat...</div>
+            <!-- Updated download button colors for white theme -->
+            <button id="download-png-btn" class="text-gray-700 hover:text-blue-600 transition-colors p-2 rounded-lg hover:bg-gray-100" title="Download PNG">
+                <i class="fas fa-download"></i>
+            </button>
+            <button id="download-pdf-btn" class="text-gray-700 hover:text-blue-600 transition-colors p-2 rounded-lg hover:bg-gray-100" title="Download PDF">
+                <i class="fas fa-file-pdf"></i>
+            </button>
+            <!-- Removed dark mode toggle -->
         </div>
     </header>
 
     <div class="flex flex-1 overflow-hidden">
-        <aside class="w-16 md:w-56 bg-white dark:bg-gray-800 p-2 md:p-4 overflow-y-auto border-r border-gray-200 dark:border-gray-700 flex flex-col">
-            <h2 class="text-sm md:text-lg font-semibold mb-4 hidden md:block text-gray-700 dark:text-gray-300">Alat</h2>
+        <!-- Updated sidebar colors for white theme like Cisco Packet Tracer -->
+        <aside class="w-16 md:w-56 bg-gray-50 p-2 md:p-4 overflow-y-auto border-r border-gray-300 flex flex-col">
+            <h2 class="text-sm md:text-lg font-semibold mb-4 hidden md:block text-gray-800">Alat</h2>
             <div id="tools-palette" class="flex-grow space-y-2"></div>
-            <div class="mt-4 pt-4 border-t border-gray-200 dark:border-gray-700">
+
+            <!-- Added canvas size settings panel -->
+            <div class="mt-4 pt-4 border-t border-gray-300 hidden md:block">
+                <h3 class="text-sm font-semibold mb-2 text-gray-800">Ukuran Canvas</h3>
+                <div class="space-y-2">
+                    <select id="canvas-size-select" class="w-full p-2 text-xs border border-gray-300 rounded bg-white">
+                        <option value="800x600">800 x 600</option>
+                        <option value="1024x768">1024 x 768</option>
+                        <option value="1280x720">1280 x 720</option>
+                        <option value="1366x768">1366 x 768</option>
+                        <option value="1920x1080">1920 x 1080</option>
+                        <option value="custom">Custom</option>
+                    </select>
+                    <div id="custom-size-inputs" class="hidden space-y-1">
+                        <input type="number" id="canvas-width" placeholder="Lebar" min="400" max="3000" class="w-full p-1 text-xs border border-gray-300 rounded">
+                        <input type="number" id="canvas-height" placeholder="Tinggi" min="300" max="2000" class="w-full p-1 text-xs border border-gray-300 rounded">
+                        <button id="apply-custom-size" class="w-full bg-blue-600 hover:bg-blue-700 text-white text-xs py-1 px-2 rounded">Terapkan</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="mt-4 pt-4 border-t border-gray-300">
                  <button id="clear-canvas-btn" class="w-full bg-red-600 hover:bg-red-700 text-white font-bold h-10 md:h-auto md:py-2 px-2 rounded-lg flex items-center justify-center transition-colors">
                     <i class="fas fa-trash text-lg md:text-base md:mr-2"></i>
                     <span class="hidden md:inline">Bersihkan</span>
@@ -48,18 +68,20 @@
             </div>
         </aside>
 
-        <main id="canvas-container" class="flex-1 bg-gray-200 dark:bg-gray-950 p-2 md:p-4 overflow-hidden relative">
-            <canvas id="networkCanvas" class="bg-white dark:bg-gray-900 rounded-lg shadow-inner w-full h-full"></canvas>
+        <!-- Updated main area background to light gray like Cisco Packet Tracer -->
+        <main id="canvas-container" class="flex-1 bg-gray-100 p-2 md:p-4 overflow-hidden relative">
+            <canvas id="networkCanvas" class="bg-white rounded-lg shadow-sm border border-gray-200 w-full h-full"></canvas>
             <textarea id="text-editor" class="hidden"></textarea>
         </main>
     </div>
 
+    <!-- Updated modal colors for white theme -->
     <div id="confirm-modal" class="fixed inset-0 bg-black bg-opacity-60 flex items-center justify-center z-50 hidden">
-        <div class="bg-white dark:bg-gray-800 rounded-lg shadow-xl p-6 w-11/12 max-w-md text-center">
-            <h3 class="text-lg font-bold">Konfirmasi</h3>
-            <p class="text-gray-600 dark:text-gray-300 mb-6">Anda yakin ingin membersihkan seluruh kanvas? Aksi ini tidak dapat diurungkan.</p>
+        <div class="bg-white rounded-lg shadow-xl p-6 w-11/12 max-w-md text-center border border-gray-200">
+            <h3 class="text-lg font-bold text-gray-900">Konfirmasi</h3>
+            <p class="text-gray-600 mb-6">Anda yakin ingin membersihkan seluruh kanvas? Aksi ini tidak dapat diurungkan.</p>
             <div class="flex justify-end space-x-4">
-                <button id="cancel-clear-btn" class="px-4 py-2 bg-gray-200 dark:bg-gray-600 hover:bg-gray-300 dark:hover:bg-gray-500 rounded-lg">Batal</button>
+                <button id="cancel-clear-btn" class="px-4 py-2 bg-gray-200 hover:bg-gray-300 text-gray-900 rounded-lg">Batal</button>
                 <button id="confirm-clear-btn" class="px-4 py-2 bg-red-600 hover:bg-red-700 text-white rounded-lg">Ya, Hapus</button>
             </div>
         </div>

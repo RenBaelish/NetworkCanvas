@@ -1,74 +1,109 @@
 /* Font Awesome dari CDN */
 @font-face {
-    font-family: 'Font Awesome 6 Free';
-    font-style: normal;
-    font-weight: 900;
-    src: url(https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/webfonts/fa-solid-900.woff2) format('woff2');
+  font-family: "Font Awesome 6 Free";
+  font-style: normal;
+  font-weight: 900;
+  src: url(https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/webfonts/fa-solid-900.woff2) format("woff2");
 }
 
-/* Variabel warna untuk sinkronisasi CSS dan Canvas JS */
+/* Removed dark mode variables and set white theme like Cisco Packet Tracer */
 :root {
-    --canvas-bg: #ffffff;
-    --canvas-text: #111827; /* gray-900 */
-    --canvas-editor-border: #0ea5e9; /* sky-500 */
-}
-html.dark {
-    --canvas-bg: #030712; /* gray-950 */
-    --canvas-text: #f9fafb; /* gray-50 */
-    --canvas-editor-border: #38bdf8; /* sky-400 */
+  --canvas-bg: #ffffff;
+  --canvas-text: #ffffff; /* Changed to white */
+  --canvas-editor-border: #2563eb;
+  --sidebar-bg: #f9fafb;
+  --sidebar-text: #374151;
+  --border-color: #d1d5db;
+  --device-label: #ffffff; /* Changed to white */
+  --ip-label: #ffffff; /* Changed to white */
+  --connection: #6b7280;
+  --standalone-text: #ffffff; /* Changed to white */
 }
 
 body {
-    font-family: 'Inter', sans-serif;
+  font-family: "Inter", sans-serif;
 }
 
 canvas {
-    cursor: default;
-    touch-action: none;
+  cursor: default;
+  touch-action: none;
 }
 
+/* Updated tool item styling for white theme */
 .tool-item.selected {
-    background-color: #0ea5e9; /* sky-500 */
-    color: white;
-}
-html.dark .tool-item.selected {
-    background-color: #0284c7; /* sky-600 */
+  background-color: #2563eb;
+  color: white;
 }
 
 .tool-item {
-    transition: all 0.2s ease-in-out;
+  transition: all 0.2s ease-in-out;
+  background-color: #ffffff;
+  color: var(--sidebar-text);
+  border: 1px solid #e5e7eb;
 }
+
 .tool-item:hover:not(.selected) {
-    background-color: #f0f9ff; /* sky-50 */
-}
-html.dark .tool-item:hover:not(.selected) {
-    background-color: #1f2937; /* gray-800 */
+  background-color: #eff6ff;
+  color: #1d4ed8;
+  border-color: #bfdbfe;
 }
 
 .tool-item img,
 .tool-item .fa-solid {
-    width: 28px;
-    height: 28px;
-    font-size: 22px;
-    line-height: 28px;
-    text-align: center;
-    object-fit: contain;
+  width: 28px;
+  height: 28px;
+  font-size: 22px;
+  line-height: 28px;
+  text-align: center;
+  object-fit: contain;
+}
+
+/* Added canvas container styling for better size control */
+#canvas-container {
+  position: relative;
+  overflow: auto;
+}
+
+#networkCanvas {
+  display: block;
+  margin: 0 auto;
+  max-width: none;
+  max-height: none;
 }
 
 #text-editor {
-    position: absolute;
-    border: 1px solid var(--canvas-editor-border);
-    outline: none;
-    resize: none;
-    overflow: hidden;
-    background-color: var(--canvas-bg);
-    color: var(--canvas-text);
-    padding: 1px;
-    margin: 0;
-    line-height: 1.2;
-    z-index: 100;
-    box-sizing: border-box;
-    border-radius: 3px;
-    font-family: 'Inter', sans-serif;
-    text-align: center;
+  position: absolute;
+  border: 2px solid var(--canvas-editor-border);
+  outline: none;
+  resize: none;
+  overflow: hidden;
+  background-color: rgba(255, 255, 255, 0.9);
+  color: #000000;
+  padding: 2px;
+  margin: 0;
+  line-height: 1.2;
+  z-index: 100;
+  box-sizing: border-box;
+  border-radius: 4px;
+  font-family: "Inter", sans-serif;
+  text-align: center;
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+}
+
+/* Updated download button styles for white theme */
+#download-png-btn,
+#download-pdf-btn {
+  padding: 8px;
+  border-radius: 6px;
+  font-size: 16px;
+}
+
+#download-png-btn:hover,
+#download-pdf-btn:hover {
+  background-color: #f3f4f6;
+}
+
+/* Added text shadow styles for canvas export */
+.canvas-text-shadow {
+  text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.3);
 }
