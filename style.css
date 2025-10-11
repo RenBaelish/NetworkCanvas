@@ -59,7 +59,6 @@ canvas {
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  display: block; /* ensure labels are always visible and responsive inside cards */
 }
 
 .tool-item img,
@@ -215,15 +214,19 @@ canvas {
 @media (max-width: 767px) {
   #sidebar {
     position: fixed;
-    top: 0; /* overlay header for simplicity */
-    bottom: 0;
+    top: 0;
+    /*overlayheaderforsimplicity*/bottom: 0;
     left: 0;
     z-index: 30;
     width: 16rem;
     max-width: 85vw;
     transform: translateX(-100%);
     transition: transform 0.2s ease;
-  }
+    -webkit-transition: transform 0.2s ease;
+    -moz-transition: transform 0.2s ease;
+    -ms-transition: transform 0.2s ease;
+    -o-transition: transform 0.2s ease;
+}
   #sidebar.open {
     transform: translateX(0);
     box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
@@ -238,10 +241,4 @@ canvas {
   padding: 0 !important;
   border: 0 !important;
   overflow: hidden !important;
-}
-
-/* Hide cable type UI entirely if any residual elements appear */
-#cable-type-select,
-#cable-type-select + p {
-  display: none !important;
 }
