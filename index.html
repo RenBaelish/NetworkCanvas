@@ -30,13 +30,20 @@
             <button id="download-pdf-btn" class="text-gray-700 hover:text-blue-600 transition-colors p-2 rounded-lg hover:bg-gray-100" title="Download PDF">
                 <i class="fas fa-file-pdf"></i>
             </button>
-            <!-- Removed dark mode toggle -->
+            <!-- Added sidebar toggle button -->
+            <button id="sidebar-toggle-btn" class="text-gray-700 hover:text-blue-600 transition-colors p-2 rounded-lg hover:bg-gray-100" title="Toggle Sidebar">
+                <i class="fas fa-bars"></i>
+                <span class="sr-only">Toggle Sidebar</span>
+            </button>
         </div>
     </header>
 
+    <!-- Mobile backdrop for off-canvas sidebar -->
+    <div id="sidebar-backdrop" class="fixed inset-0 bg-black/40 z-20 hidden md:hidden"></div>
+
     <div class="flex flex-1 overflow-hidden">
         <!-- Updated sidebar colors for white theme like Cisco Packet Tracer -->
-        <aside class="w-16 md:w-56 bg-gray-50 p-2 md:p-4 overflow-y-auto border-r border-gray-300 flex flex-col">
+        <aside id="sidebar" class="w-28 sm:w-36 md:w-56 bg-gray-50 p-2 md:p-4 overflow-y-auto border-r border-gray-300 flex flex-col">
             <h2 class="text-sm md:text-lg font-semibold mb-4 hidden md:block text-gray-800">Alat</h2>
             <div id="tools-palette" class="flex-grow space-y-2"></div>
 
@@ -58,6 +65,20 @@
                         <button id="apply-custom-size" class="w-full bg-blue-600 hover:bg-blue-700 text-white text-xs py-1 px-2 rounded">Terapkan</button>
                     </div>
                 </div>
+            </div>
+
+            <!-- hide cable type panel from UI entirely -->
+            <div class="hidden">
+                <h3 class="text-sm font-semibold mb-2 text-gray-800">Tipe Kabel</h3>
+                <select id="cable-type-select" class="w-full p-2 text-xs border border-gray-300 rounded bg-white">
+                    <option value="copper-straight">Copper Straight-through</option>
+                    <option value="copper-crossover">Copper Crossover</option>
+                    <option value="fiber">Fiber</option>
+                    <option value="serial">Serial DCE/DTE</option>
+                    <option value="phone">Phone Cable</option>
+                    <option value="coaxial">Coaxial</option>
+                </select>
+                <p class="text-[11px] text-gray-500 mt-1">Akan digunakan saat alat "Hubungkan" aktif.</p>
             </div>
 
             <div class="mt-4 pt-4 border-t border-gray-300">
